@@ -197,7 +197,11 @@ const Home = () => {
                       <span key={i} className="badge bg-dark-accent" style={{fontSize: '10px'}}>{t}</span>
                     ))}
                   </div>
-                  <span className="bento-cta">View Details <i className="bi bi-arrow-up-right"></i></span>
+                  <div className="bento-links" onClick={(e) => e.stopPropagation()}>
+                    {project.githubLink && <a href={project.githubLink} target="_blank" rel="noreferrer" className="bento-link" aria-label={`${project.title} GitHub`}><i className="bi bi-github"></i> GitHub</a>}
+                    {project.liveLink && <a href={project.liveLink} target="_blank" rel="noreferrer" className="bento-link bento-link-live" aria-label={`${project.title} Live Demo`}><i className="bi bi-eye-fill"></i> Live</a>}
+                    <span className="bento-cta">Details <i className="bi bi-arrow-up-right"></i></span>
+                  </div>
                 </div>
               </article>
             ))}
@@ -381,7 +385,8 @@ const Home = () => {
         .bento-title{color:#fff;font-weight:700;margin:0}
         .bento-featured .bento-title{font-size:1.7rem}
         .bento-desc{color:#ccd6f6;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-        .bento-cta{margin-top:12px;color:var(--accent-color);font-weight:600;font-size:.9rem;opacity:0;transform:translateY(6px);transition:.3s}
+        .bento-links{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.bento-link{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 14px;border-radius:50px;border:1px solid rgba(255,255,255,.25);transition:.25s}.bento-link:hover{background:#fff;color:#000}.bento-link-live{background:var(--accent-color);color:#000;border-color:var(--accent-color)}.bento-link-live:hover{background:#fff}
+        .bento-cta{margin-top:0;color:var(--accent-color);font-weight:600;font-size:.9rem;opacity:0;transform:translateY(6px);transition:.3s}
         .bento-item:hover .bento-cta{opacity:1;transform:none}
         .reveal{animation:bentoIn .6s ease both}
         @keyframes bentoIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
