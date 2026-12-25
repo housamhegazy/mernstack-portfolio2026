@@ -57,10 +57,11 @@ const Home = () => {
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add("revealed"); io.unobserve(e.target); }
       }),
-      { threshold: 0.12 }
+      { threshold: 0, rootMargin: '0px 0px -5% 0px' }
     );
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const fallback = setTimeout(() => els.forEach((el) => el.classList.add('revealed')), 1200);
+    return () => { io.disconnect(); clearTimeout(fallback); };
   }, [user?.projects?.length]);
 
   // تحسين الأداء في معالجة روابط السوشيال ميديا

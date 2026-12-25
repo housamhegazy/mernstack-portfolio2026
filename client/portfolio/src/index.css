@@ -11,6 +11,13 @@
 }
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  background: #0a192f;
+}
+body {
+  overflow-x: clip;
+  background: #0a192f;
+  max-width: 100%;
 }
 
 /* تعديل بسيط لشكل السكرول بار عشان يليق بالبورتفوليو */
