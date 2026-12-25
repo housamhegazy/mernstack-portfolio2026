@@ -26,15 +26,21 @@ app.get("/", (req, res) => {
 app.use("/api/user",userRoute)
 const mongoURI = process.env.MONGODB_URI;
 
-mongoose
-  .connect(mongoURI)
-  .then(() => {
-    console.log("✅ Connected to MongoDB!");
-    // مش هنشغل السيرفر إلا لما الداتابيز تشبك
-    app.listen(port, () => {
-      console.log(`🚀 Server is running on port ${port}`);
+// Start listening immediately so Render sees an open port even if
+// MongoDB is slow or temporarily unavailable; connect in parallel.
+app.listen(port, () => {
+  console.log(`🚀 Server is running on port ${port}`);
+});
+
+if (!mongoURI) {
+  console.error("❌ MONGODB_URI is not set; database routes will fail until it is configured.");
+} else {
+  mongoose
+    .connect(mongoURI, { serverSelectionTimeoutMS: 10000 })
+    .then(() => {
+      console.log("✅ Connected to MongoDB!");
+    })
+    .catch((err) => {
+      console.error("❌ Could not connect to MongoDB...", err);
     });
-  })
-  .catch((err) => {
-    console.error("❌ Could not connect to MongoDB...", err);
-  });
+}
