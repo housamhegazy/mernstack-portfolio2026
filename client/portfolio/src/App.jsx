@@ -1,9 +1,16 @@
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
+import { lazy, Suspense } from "react";
 import ErrorPage from "./pages/ErrorPage";
 import Home from "./pages/home/home";
-import SignIn from "./pages/login/login";
 import Root from "./root";
-import AdminDashboard from "./pages/dashboard/adminDashboard";
+// Code-split heavy/private routes out of the initial bundle
+const SignIn = lazy(() => import("./pages/login/login"));
+const AdminDashboard = lazy(() => import("./pages/dashboard/adminDashboard"));
+const RouteFallback = () => (
+  <div className="d-flex align-items-center justify-content-center" style={{ minHeight: "60vh", backgroundColor: "#0a192f" }}>
+    <div className="spinner-border" style={{ color: "#FFD700" }} role="status" aria-label="Loading" />
+  </div>
+);
 import { useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -26,7 +33,7 @@ function App() {
         {
           path: "/signin",
           element: !isAuthenticated ? (
-            <SignIn />
+            <Suspense fallback={<RouteFallback />}><SignIn /></Suspense>
           ) : (
             <Navigate to="/admindashboard" />
           ),
@@ -35,7 +42,7 @@ function App() {
           path: "/admindashboard",
           element:
             isAuthenticated || isLoadingAuth ? (
-              <AdminDashboard />
+              <Suspense fallback={<RouteFallback />}><AdminDashboard /></Suspense>
             ) : (
               <Navigate to="/" />
             ),

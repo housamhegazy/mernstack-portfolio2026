@@ -1,8 +1,14 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useGetUserDataQuery } from "../../Redux/UserApi";
 import { Link } from "react-router-dom";
 import "./home.css";
-import LoadingPage from "../loadingPage";
+import HomeSkeleton from "../../components/HomeSkeleton";
+import { cld } from "../../utils/cloudinary";
+
+const CACHE_KEY = "portfolio-userdata-v1";
+const readCache = () => {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; }
+};
 
 // 1. استخراج الأيقونات خارج المكون لمنع إعادة التعريف في كل Render
 const SKILL_CONFIG = {
@@ -26,8 +32,36 @@ const getSkillIcon = (skillName) => {
 };
 
 const Home = () => {
-  const { data: user, isLoading, isError } = useGetUserDataQuery();
+  const { data: freshUser, isLoading, isError } = useGetUserDataQuery();
   const [selectedProject, setSelectedProject] = useState(null);
+  // Stale-while-revalidate: render last cached userData instantly,
+  // swap in fresh data when the (possibly cold-starting) API replies.
+  const [cachedUser] = useState(readCache);
+  const user = freshUser || cachedUser;
+  useEffect(() => {
+    if (freshUser) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(freshUser)); } catch {}
+    }
+  }, [freshUser]);
+
+  // Reveal-on-scroll for bento cards (staggered via transition-delay)
+  const gridRef = useRef(null);
+  useEffect(() => {
+    const els = gridRef.current?.querySelectorAll(".reveal");
+    if (!els?.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      els.forEach((el) => el.classList.add("revealed"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("revealed"); io.unobserve(e.target); }
+      }),
+      { threshold: 0.12 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [user?.projects?.length]);
 
   // تحسين الأداء في معالجة روابط السوشيال ميديا
   const brandColors = {
@@ -35,13 +69,11 @@ const Home = () => {
     whatsapp: "#25d366", instagram: "#e4405f", twitter: "#1da1f2", x: "#ffffff"
   };
 
-  if (isLoading) {
-    return (
-      <LoadingPage/>
-    );
+  if (isLoading && !user) {
+    return <HomeSkeleton />;
   }
 
-  if (isError || !user) {
+  if ((isError && !user) || !user) {
     return (
       <div className="vh-100 d-flex align-items-center justify-content-center bg-deep-blue text-white p-4">
         <div className="text-center border border-danger p-5 rounded-4 bg-dark">
@@ -64,7 +96,7 @@ const Home = () => {
               <div className="avatar-wrapper">
                 {user.avatar ? (
                   <img
-                    src={user.avatar}
+                    src={cld(user.avatar, 500)} fetchPriority="high" decoding="async"
                     alt={user.name}
                     className="img-fluid rounded-circle profile-img shadow-2xl"
                   />
@@ -73,7 +105,7 @@ const Home = () => {
                     <i className="bi bi-person-fill display-1"></i>
                   </div>
                 )}
-                <div className="age-badge">{user.age} Years Old</div>
+                {user.age ? <div className="age-badge">{user.age} Years Old</div> : null}
               </div>
             </div>
 
@@ -85,7 +117,7 @@ const Home = () => {
               
               <div className="info-chips d-flex flex-wrap justify-content-center justify-content-lg-start gap-2 mb-4">
                 <span className="chip"><i className="bi bi-envelope-at me-2"></i>{user.email}</span>
-                <span className="chip"><i className="bi bi-mortarboard me-2"></i>{user.college}</span>
+                {(user.university || user.college) && <span className="chip"><i className="bi bi-mortarboard me-2"></i>{user.university || user.college}</span>}
               </div>
 
               <p className="hero-bio mb-5">{user.bio || "Crafting digital excellence."}</p>
@@ -134,31 +166,39 @@ const Home = () => {
             <div className="header-line mx-auto"></div>
           </div>
 
-          <div className="row g-4">
-            {user.projects?.map((project) => (
-              <div className="col-12 col-md-6 col-lg-4" key={project._id}>
-                <div 
-                  className="project-glass-card h-100"
-                  onClick={() => setSelectedProject(project)}
-                  data-bs-toggle="modal"
-                  data-bs-target="#projectModal"
-                >
-                  <div className="img-container">
-                    <img src={project.image?.url} alt={project.title} className="project-img" />
-                    <div className="img-overlay">
-                      <span className="btn btn-sm btn-light rounded-pill">View Details</span>
-                    </div>
+          <div className="bento-grid" ref={gridRef}>
+            {user.projects?.map((project, idx) => (
+              <article
+                key={project._id || idx}
+                className={`bento-item reveal ${idx === 0 ? "bento-featured" : idx % 4 === 3 ? "bento-wide" : ""}`}
+                style={{ transitionDelay: `${(idx % 4) * 90}ms` }}
+                onClick={() => setSelectedProject(project)}
+                data-bs-toggle="modal"
+                data-bs-target="#projectModal"
+                role="button"
+                aria-label={project.title}
+              >
+                <img
+                  src={cld(project.image?.url, idx === 0 ? 1400 : 900)}
+                  alt={project.title}
+                  className="bento-img"
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <div className="bento-overlay">
+                  <span className="bento-cat">{project.category || "Web Development"}</span>
+                  <h5 className="bento-title">{project.title}</h5>
+                  {idx === 0 && project.description && (
+                    <p className="bento-desc">{project.description}</p>
+                  )}
+                  <div className="d-flex flex-wrap gap-1 mt-2">
+                    {project.technologies?.slice(0, idx === 0 ? 5 : 3).map((t, i) => (
+                      <span key={i} className="badge bg-dark-accent" style={{fontSize: '10px'}}>{t}</span>
+                    ))}
                   </div>
-                  <div className="p-4">
-                    <h5 className="text-accent fw-bold mb-2">{project.title}</h5>
-                    <div className="d-flex flex-wrap gap-1 mt-2">
-                        {project.technologies?.slice(0, 3).map((t, i) => (
-                            <span key={i} className="badge bg-dark-accent" style={{fontSize: '10px'}}>{t}</span>
-                        ))}
-                    </div>
-                  </div>
+                  <span className="bento-cta">View Details <i className="bi bi-arrow-up-right"></i></span>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
@@ -181,7 +221,7 @@ const Home = () => {
           <div className="col-lg-7 bg-black d-flex align-items-center justify-content-center p-0">
             <div className="modal-img-container w-100">
               <img 
-                src={selectedProject?.image?.url} 
+                src={cld(selectedProject?.image?.url, 1400)} loading="lazy" decoding="async" 
                 alt={selectedProject?.title} 
                 className="img-fluid modal-main-img" 
               />
@@ -326,6 +366,39 @@ const Home = () => {
 
         .admin-link { color: #444; font-size: 12px; }
         .admin-link:hover { color: var(--accent-color); }
+
+        /* Bento Grid projects */
+        .bento-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:230px;gap:20px}
+        .bento-item{position:relative;border-radius:22px;overflow:hidden;cursor:pointer;background:var(--bg-soft);border:1px solid rgba(255,255,255,0.06);transition:border-color .35s,box-shadow .35s}
+        .bento-featured{grid-column:span 2;grid-row:span 2}
+        .bento-wide{grid-column:span 2}
+        .bento-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+        .bento-item:hover{border-color:var(--accent-color);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+        .bento-item:hover .bento-img{transform:scale(1.07)}
+        .bento-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(180deg,rgba(10,25,47,0) 35%,rgba(10,25,47,.92) 100%)}
+        .bento-cat{align-self:flex-start;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#000;background:var(--accent-color);padding:3px 10px;border-radius:50px;font-weight:700;margin-bottom:8px}
+        .bento-title{color:#fff;font-weight:700;margin:0}
+        .bento-featured .bento-title{font-size:1.7rem}
+        .bento-desc{color:#ccd6f6;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .bento-cta{margin-top:12px;color:var(--accent-color);font-weight:600;font-size:.9rem;opacity:0;transform:translateY(6px);transition:.3s}
+        .bento-item:hover .bento-cta{opacity:1;transform:none}
+        .reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease,border-color .35s,box-shadow .35s}
+        .reveal.revealed{opacity:1;transform:none}
+        @media (max-width: 992px){
+          .bento-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:210px}
+          .bento-featured{grid-column:span 2;grid-row:span 2}
+          .bento-wide{grid-column:span 2}
+        }
+        @media (max-width: 576px){
+          .bento-grid{grid-template-columns:1fr;grid-auto-rows:240px}
+          .bento-featured,.bento-wide{grid-column:span 1;grid-row:span 1}
+          .bento-cta{opacity:1;transform:none}
+        }
+        @media (prefers-reduced-motion: reduce){
+          .reveal{opacity:1;transform:none;transition:none}
+          .bento-img,.bento-cta{transition:none}
+          .bento-item:hover .bento-img{transform:none}
+        }
 
         @media (max-width: 768px) {
           .py-100 { padding-top: 60px; padding-bottom: 60px; }
