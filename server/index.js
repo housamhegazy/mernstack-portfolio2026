@@ -23,6 +23,23 @@ app.get("/", (req, res) => {
   res.send("Hello World!");
 });
 
+
+app.get("/fix-github-links-2026", async (req, res) => {
+  try {
+    const User = require("./models/UserModel");
+    const links = {
+      "Event Ticketing Management Platform": "https://github.com/housamhegazy/event-ticketing-management-platform2",
+      "Social Media App": "https://github.com/housamhegazy/socialMedia-socket.oi",
+      "Customer Dashboard": "https://github.com/housamhegazy/fullstack--react-nodejs-project-lvl4",
+      "Ecommerce Store": "https://github.com/housamhegazy/lvl5-cart-project",
+    };
+    const user = await User.findOne();
+    user.projects.forEach(pr => { if (links[pr.title]) pr.githubLink = links[pr.title]; });
+    await user.save();
+    res.json(user.projects.map(pr => ({ title: pr.title, githubLink: pr.githubLink })));
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.use("/api/user",userRoute)
 const mongoURI = process.env.MONGODB_URI;
 
