@@ -383,7 +383,8 @@ const Home = () => {
         .bento-desc{color:#ccd6f6;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
         .bento-cta{margin-top:12px;color:var(--accent-color);font-weight:600;font-size:.9rem;opacity:0;transform:translateY(6px);transition:.3s}
         .bento-item:hover .bento-cta{opacity:1;transform:none}
-        .reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease,border-color .35s,box-shadow .35s}
+        .reveal{animation:bentoIn .6s ease both}
+        @keyframes bentoIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
         .reveal.revealed{opacity:1;transform:none}
         @media (max-width: 992px){
           .bento-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:210px}
