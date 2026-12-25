@@ -313,7 +313,9 @@ router.put("/edit-project/:projectId", AuthMiddleware, upload.single("projectIma
 
     // تحديث باقي البيانات النصية (Title, Description, etc.)
     // بنستخدم Object.assign عشان نحدث الحقول اللي جت بس
-    Object.assign(project, updatedData);
+    const { _id, image, ...safeData } = updatedData || {};
+    if (typeof safeData.technologies === "string") safeData.technologies = safeData.technologies.split(",").map(t => t.trim()).filter(Boolean);
+    Object.assign(project, safeData);
 
     await user.save(); // حفظ التغييرات في المونجو
     res.json({ message: "Project updated successfully", projects: user.projects });
