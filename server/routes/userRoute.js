@@ -25,40 +25,9 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
     // البحث عن المستخدم في قاعدة البيانات
-    let user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email }).select("+password");
     if (!user) {
-      // One-time bootstrap: the new cluster starts empty and there is no
-      // registration route, so the owner's first sign-in creates the
-      // seeded portfolio document. Remove after first successful login.
-      const count = await User.countDocuments();
-      if (count === 0 && email === "geohousam@gmail.com" && password) {
-        user = await User.create({
-          name: "Housam Hegazy",
-          email,
-          password: await bcrypt.hash(password, 10),
-          bio: "Full-Stack Web Developer (MERN) | Building scalable and user-centric web applications. Nutritionist & Sales Representative at Dr. Nutrition, Riyadh.",
-          university: "Kafr El-Sheikh University",
-          professionalSkills: [
-            "HTML5", "CSS3", "JavaScript", "TypeScript", "React", "Redux",
-            "Node.js", "Express.js", "MongoDB", "Material-UI", "Bootstrap",
-            "Tailwind CSS", "SASS", "Firebase", "Git", "GitHub",
-          ],
-          socialLinks: [
-            { platform: "GitHub", url: "https://github.com/housamhegazy" },
-            { platform: "LinkedIn", url: "https://www.linkedin.com/in/housam-hegazy/" },
-          ],
-          projects: [
-            { title: "Responsive Dashboard", description: "Admin dashboard with responsive layout and data visualisation.", technologies: ["React", "Material-UI"] },
-            { title: "Ecommerce Store", description: "Full e-commerce store with cart and checkout flow.", technologies: ["React", "Node.js", "MongoDB"] },
-            { title: "Chat App", description: "Real-time chat application.", technologies: ["React", "Node.js", "Socket.io"] },
-            { title: "Movie App", description: "Movie browsing app powered by a public API.", technologies: ["React", "JavaScript"] },
-            { title: "E-Commerce", description: "E-commerce front-end with product catalogue.", technologies: ["React", "Redux"] },
-            { title: "Weather App", description: "Weather forecast app by city.", technologies: ["JavaScript", "API"] },
-          ],
-        });
-      } else {
-        return res.status(400).json({ message: "Invalid email or password" });
-      }
+      return res.status(400).json({ message: "Invalid email or password" });
     }
 
     // تحقق من صحة كلمة المرور
