@@ -60,7 +60,7 @@ const Home = () => {
       { threshold: 0, rootMargin: '0px 0px -5% 0px' }
     );
     els.forEach((el) => io.observe(el));
-    const fallback = setTimeout(() => els.forEach((el) => el.classList.add('revealed')), 1200);
+    const fallback = setTimeout(() => els.forEach((el) => el.classList.add('revealed')), 350);
     return () => { io.disconnect(); clearTimeout(fallback); };
   }, [user?.projects?.length]);
 
@@ -180,10 +180,10 @@ const Home = () => {
                 aria-label={project.title}
               >
                 <img
-                  src={cld(project.image?.url, idx === 0 ? 1400 : 900)}
+                  src={cld(project.image?.url, idx === 0 ? 900 : 700)}
                   alt={project.title}
                   className="bento-img"
-                  loading={idx === 0 ? "eager" : "lazy"}
+                  loading="eager" fetchPriority={idx === 0 ? "high" : "auto"}
                   decoding="async"
                 />
                 <div className="bento-overlay">
@@ -222,7 +222,7 @@ const Home = () => {
           <div className="col-lg-7 bg-black d-flex align-items-center justify-content-center p-0">
             <div className="modal-img-container w-100">
               <img 
-                src={cld(selectedProject?.image?.url, 1400)} loading="lazy" decoding="async" 
+                src={cld(selectedProject?.image?.url, 1400)} loading="eager" decoding="async" 
                 alt={selectedProject?.title} 
                 className="img-fluid modal-main-img" 
               />
