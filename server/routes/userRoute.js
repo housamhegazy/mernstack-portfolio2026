@@ -321,6 +321,7 @@ router.put("/edit-project/:projectId", AuthMiddleware, upload.single("projectIma
     res.json({ message: "Project updated successfully", projects: user.projects });
 
   } catch (error) {
+    console.error("edit-project error:", error);
     res.status(500).json({ message: error.message });
   }
 });

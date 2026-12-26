@@ -85,7 +85,7 @@ const Projects = ({ user }) => {
       setShowEditModal(false);
       resetForm();
     } catch (err) {
-      toast.error("Update failed!");
+      toast.error(err?.data?.message || err?.error || "Update failed!");
     }
   };
 
