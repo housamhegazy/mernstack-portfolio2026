@@ -288,7 +288,7 @@ router.put("/edit-project/:projectId", AuthMiddleware, upload.single("projectIma
 
     const user = await User.findById(userId);
     let project = user.projects.id(projectId);
-    if (!project && updatedData?.title) project = user.projects.find(pr => pr.title === updatedData.title);
+    if (!project && updatedData?.title) { const m = user.projects.filter(pr => pr.title === updatedData.title); if (m.length === 1) project = m[0]; }
 
     if (!project) return res.status(404).json({ message: "Project not found, Samsem!" });
 

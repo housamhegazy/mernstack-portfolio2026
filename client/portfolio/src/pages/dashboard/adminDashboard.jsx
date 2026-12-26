@@ -6,7 +6,7 @@ import ProfisionalSkills from "./profissinalSkills";
 import Projects from "./projects"
 import SocialLinks from "./socialLinks";
 const AdminDashboard = () => {
-  const { data: user, isLoading: isUserLoading } = useGetUserByNameQuery();
+  const { data: user, isLoading: isUserLoading } = useGetUserByNameQuery(undefined, { refetchOnMountOrArgChange: true });
   const [signOut, { isLoading }] = useSignOutMutation();
   //========================= signout =====================================
   const handleSignout = async () => {
