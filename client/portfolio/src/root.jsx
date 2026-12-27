@@ -23,7 +23,7 @@ const Root = () => {
         display: "flex",
         flexDirection: "column",
         // ✅ تغيير الخلفية لتناسب Deep Blue (نفس لون الهوم)
-        backgroundColor: "#1a202c", 
+        backgroundColor: "#050b1d", 
         minHeight: "100vh",
       }}
     >
@@ -54,11 +54,11 @@ const Root = () => {
             display: "flex",
             flexDirection: "column",
             // ✅ جعل الـ Border خفيف جداً عشان ميزعجش العين في الدارك مود
-            borderRight: "1px solid rgba(255, 215, 0, 0.1)", 
-            borderLeft: "1px solid rgba(255, 215, 0, 0.1)",
+            borderRight: "1px solid rgba(34, 211, 238, 0.14)", 
+            borderLeft: "1px solid rgba(34, 211, 238, 0.14)",
             flexGrow: 1,
             width: "100%",
-            backgroundColor: "#1a202c", // توحيد اللون
+            backgroundColor: "#050b1d", // توحيد اللون
           }}
         >
           {/* هنا الـ Home أو أي صفحة تانية بتظهر */}

@@ -7,8 +7,8 @@ import Root from "./root";
 const SignIn = lazy(() => import("./pages/login/login"));
 const AdminDashboard = lazy(() => import("./pages/dashboard/adminDashboard"));
 const RouteFallback = () => (
-  <div className="d-flex align-items-center justify-content-center" style={{ minHeight: "60vh", backgroundColor: "#0a192f" }}>
-    <div className="spinner-border" style={{ color: "#FFD700" }} role="status" aria-label="Loading" />
+  <div className="d-flex align-items-center justify-content-center" style={{ minHeight: "60vh", backgroundColor: "#050b1d" }}>
+    <div className="spinner-border" style={{ color: "#22d3ee" }} role="status" aria-label="Loading" />
   </div>
 );
 import { useSelector } from "react-redux";

@@ -1,5 +1,5 @@
 .admin-wrapper {
-  background-color: #080b12; /* خلفية داكنة جداً وفخمة */
+  background-color: #050b1d; /* خلفية داكنة جداً وفخمة */
   min-height: 100vh;
 }
 
@@ -12,11 +12,11 @@
 
 .admin-section:hover {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(56, 189, 248, 0.3);
+  border-color: rgba(34,211,238,.35);
 }
 
 .text-gradient {
-  background: linear-gradient(to right, #38bdf8, #818cf8);
+  background: linear-gradient(120deg,#2563eb,#22d3ee 50%,#67e8f9);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

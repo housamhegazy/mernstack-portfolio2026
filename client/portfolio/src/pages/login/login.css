@@ -1,6 +1,6 @@
 .signin-container {
   height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); /* خلفية غامقة شيك */
+  background: radial-gradient(800px 420px at 80% 0%, rgba(34,211,238,.16), transparent 60%), #050b1d; /* خلفية غامقة شيك */
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
@@ -15,7 +15,7 @@
 }
 
 .text-gradient {
-  background: linear-gradient(to right, #38bdf8, #818cf8);
+  background: linear-gradient(120deg,#2563eb,#22d3ee 50%,#67e8f9);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -28,17 +28,17 @@
 }
 
 .custom-input:focus {
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5) !important;
-  border-color: #38bdf8 !important;
+  box-shadow: 0 0 10px rgba(34,211,238,.5) !important;
+  border-color: #22d3ee !important;
 }
 
 .btn-primary {
-  background: linear-gradient(to right, #38bdf8, #818cf8) !important;
+  background: linear-gradient(120deg,#2563eb,#22d3ee 50%,#67e8f9) !important;
   border: none !important;
   transition: transform 0.2s;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(56, 189, 248, 0.4);
+  box-shadow: 0 5px 15px rgba(34,211,238,.4);
 }

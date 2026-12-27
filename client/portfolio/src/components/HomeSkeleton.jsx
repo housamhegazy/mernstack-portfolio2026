@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import "../pages/home/home.css";
 
 // Instant skeleton matching hero / skills / bento-projects layout.
 // Shown immediately while userData loads (Render cold start), so the
@@ -7,8 +8,22 @@ const Bar = ({ w = "100%", h = 16, style }) => (
   <div className="skel-bar" style={{ width: w, height: h, ...style }} />
 );
 
-const HomeSkeleton = () => (
-  <div className="bg-deep-blue text-white min-vh-100" aria-busy="true" aria-label="Loading portfolio">
+const HomeSkeleton = () => {
+  const ref = useRef(null);
+  // JS-driven shimmer (rAF) so it moves on remove-animations phones too.
+  useEffect(() => {
+    let raf;
+    const frame = (now) => {
+      const pos = `${200 - ((now / 14) % 200)}% 0`;
+      ref.current?.querySelectorAll(".skel-bar,.skel-card,.skel-circle")
+        .forEach((el) => { el.style.backgroundPosition = pos; });
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+  <div ref={ref} className="lux-page min-vh-100" aria-busy="true" aria-label="Loading portfolio">
     <section className="hero-section d-flex align-items-center">
       <div className="container py-5">
         <div className="row align-items-center g-5">
@@ -52,18 +67,18 @@ const HomeSkeleton = () => (
 
     <style>{`
       .skel-bar,.skel-card,.skel-circle{
-        background:linear-gradient(100deg,#112240 40%,#1d2d50 50%,#112240 60%);
-        background-size:200% 100%;animation:skel-shimmer 1.4s infinite;
+        background:linear-gradient(100deg,#0a1836 40%,#12305e 50%,#0a1836 60%);
+        background-size:200% 100%;
         border-radius:14px;
       }
       .skel-circle{width:clamp(250px,40vw,400px);height:clamp(250px,40vw,400px);border-radius:50%}
       .skel-card{min-height:220px}
-      @keyframes skel-shimmer{to{background-position:-200% 0}}
       @media (prefers-reduced-motion: reduce){
         .skel-bar,.skel-card,.skel-circle{animation:none}
       }
     `}</style>
   </div>
-);
+  );
+};
 
 export default HomeSkeleton;

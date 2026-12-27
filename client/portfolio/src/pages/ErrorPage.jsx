@@ -5,7 +5,7 @@ const ErrorPage = () => {
   return (
     <div className="d-flex justify-content-center align-items-center vh-100 flex-column text-center px-3" 
          style={{
-           backgroundColor: "#1a202c",
+           backgroundColor: "#050b1d",
            color: "white"
          }}>
       
@@ -40,10 +40,10 @@ const ErrorPage = () => {
 
       <style>
         {`
-          .text-accent { color: #FFD700 !important; }
+          .text-accent { color: #22d3ee !important; }
           .btn-accent { 
-            background-color: #FFD700; 
-            color: #1a202c; 
+            background-color: #22d3ee; 
+            color: #050b1d; 
             border: none;
           }
           .btn-accent:hover { 

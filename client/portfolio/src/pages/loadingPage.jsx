@@ -5,7 +5,7 @@ const LoadingPage = () => {
     <div className="d-flex justify-content-center align-items-center vh-100 flex-column" 
          style={{
            // استخدام نفس لون الخلفية العميق اللي في الـ Root والهوم
-           backgroundColor: "#1a202c",
+           backgroundColor: "#050b1d",
            position: "fixed",
            top: 0,
            left: 0,
@@ -21,7 +21,7 @@ const LoadingPage = () => {
           style={{ 
             width: '4rem', 
             height: '4rem', 
-            color: '#FFD700', // اللون الذهبي (Accent)
+            color: '#22d3ee', // اللون الذهبي (Accent)
             borderWidth: '0.25rem'
           }}
         >
@@ -32,7 +32,7 @@ const LoadingPage = () => {
           style={{ 
             width: '2rem', 
             height: '2rem', 
-            backgroundColor: '#FFD700',
+            backgroundColor: '#22d3ee',
             opacity: 0.5
           }}
         >
@@ -57,8 +57,8 @@ const LoadingPage = () => {
       {/* ستايل إضافي عشان الـ text-accent يشتغل هنا برضه */}
       <style>
         {`
-          .text-accent { color: #FFD700 !important; }
-          .bg-accent { background-color: #FFD700 !important; }
+          .text-accent { color: #22d3ee !important; }
+          .bg-accent { background-color: #22d3ee !important; }
         `}
       </style>
     </div>

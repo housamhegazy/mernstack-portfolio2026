@@ -1,67 +1,41 @@
+/* ===== Deep navy + cyan glow glassmorphism ===== */
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  --bg: #050b1d;
+  --bg-soft: #081226;
+  --bg-card: rgba(13, 30, 64, .55);
+  --ink: #eef6ff;
+  --muted: #93a7c9;
+  --gold: #22d3ee;
+  --gold-light: #a5f3fc;
+  --gold-deep: #2563eb;
+  --gold-grad: linear-gradient(120deg, #2563eb, #22d3ee 45%, #67e8f9 70%, #38bdf8);
+  --line: rgba(34, 211, 238, 0.28);
+  --accent-color: var(--gold);
+  --accent-rgb: 34, 211, 238;
+  font-family: "Poppins", system-ui, sans-serif;
+  line-height: 1.6;
 }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; background: var(--bg); }
+body { overflow-x: clip; background: var(--bg); color: var(--ink); max-width: 100%; }
+::selection { background: var(--gold); color: #03202b; }
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: #050b1d; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--gold-deep), var(--gold)); border-radius: 10px; }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-html {
-  scroll-behavior: smooth;
-  overflow-x: clip;
-  background: #0a192f;
-}
-body {
-  overflow-x: clip;
-  background: #0a192f;
-  max-width: 100%;
-}
-
-/* تعديل بسيط لشكل السكرول بار عشان يليق بالبورتفوليو */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #1a1a1a;
-}
-::-webkit-scrollbar-thumb {
-  background: #198754; /* لون الـ success */
-  border-radius: 10px;
-}
-
-
-/* ========================================================================================= */
-
-.text-accent { /* لون مميز للإبراز */
-  color: #FFD700; /* ذهبي */
-  /* أو ممكن تستخدم #FFA500; (برتقالي) */
+.font-serif-lux { font-family: "Poppins", sans-serif; }
+.bg-deep-blue { background-color: var(--bg); }
+.bg-dark-soft { background-color: var(--bg-soft); }
+.text-accent { color: var(--gold); }
+.border-accent { border-color: var(--gold) !important; }
+.text-gradient {
+  background: var(--gold-grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
 }
 .btn-accent {
-  background-color: #FFD700;
-  border-color: #FFD700;
-  color: #343a40; /* نص غامق عشان يبان على الذهبي */
-  transition: all 0.3s ease;
+  background: var(--gold-grad); border: none; color: #03202b;
+  font-weight: 600; letter-spacing: .02em;
 }
-.btn-accent:hover {
-  background-color: #e6c200;
-  border-color: #e6c200;
-  transform: translateY(-2px);
-}
-.bg-deep-blue { /* خلفية غامقة جداً */
-  background-color: #1a202c; /* لون أزرق غامق جداً */
-}
-.border-accent {
-  border-color: #FFD700 !important;
-}
-
-/* Hover effect للمشاريع */
-.project-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
-}
-.transition {
-  transition: all 0.3s ease;
-}
+.btn-accent:hover { color: #000; box-shadow: 0 10px 30px rgba(34,211,238,.45); }
+.transition { transition: all .3s ease; }

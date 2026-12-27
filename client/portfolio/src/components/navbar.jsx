@@ -11,9 +11,7 @@ const Navbar = () => {
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark-custom sticky-top shadow-sm">
       <div className="container">
         {/* Logo */}
-        <Link className="navbar-brand fw-bold text-gradient fs-4" to="/">
-          Housam.DEV
-        </Link>
+        <Link className="navbar-brand lux-brand" to="/">Housam<span className="text-gradient">.DEV</span></Link>
 
         {/* Mobile Toggle */}
         <button
@@ -40,7 +38,7 @@ const Navbar = () => {
             </li>
             <li className="nav-item">
               <HashLink smooth className="nav-link mx-2" to="/#projects">
-                projects
+                Projects
               </HashLink>
             </li>
 
@@ -55,7 +53,7 @@ const Navbar = () => {
             {isAuthenticated && (
               <li className="nav-item">
                 <HashLink smooth className="nav-link mx-2" to="/admindashboard">
-                  dashboard
+                  Dashboard
                 </HashLink>
               </li>
             )}
