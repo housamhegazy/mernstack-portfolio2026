@@ -3,7 +3,7 @@ import { useGetUserDataQuery } from "../../Redux/UserApi";
 import { Link } from "react-router-dom";
 import "./home.css";
 import HomeSkeleton from "../../components/HomeSkeleton";
-import { cld } from "../../utils/cloudinary";
+import { cld, cldPortrait } from "../../utils/cloudinary";
 import { useReveal, useAmbient, useCounters } from "../../utils/useLuxuryMotion";
 
 const CACHE_KEY = "portfolio-userdata-v1";
@@ -120,7 +120,7 @@ const Home = () => {
               <div className="portrait-card">
                 <span className="available-pill"><span className="available-dot" />Available for work</span>
                 {user.avatar ? (
-                  <img src={cld(user.avatar, 800)} fetchPriority="high" decoding="async"
+                  <img src={cldPortrait(user.avatar, 800)} fetchPriority="high" decoding="async"
                        alt={user.name} className="portrait-img" />
                 ) : (
                   <div className="portrait-placeholder"><i className="bi bi-person-fill"></i></div>

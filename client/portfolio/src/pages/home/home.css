@@ -69,7 +69,7 @@
   background: linear-gradient(165deg, #0b2a52, #050b1d 70%);
   aspect-ratio: 4 / 5.1;
 }
-.portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
 .portrait-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6rem; color: var(--gold); }
 .portrait-card::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
