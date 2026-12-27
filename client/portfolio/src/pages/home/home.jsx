@@ -4,39 +4,36 @@ import { Link } from "react-router-dom";
 import "./home.css";
 import HomeSkeleton from "../../components/HomeSkeleton";
 import { cld } from "../../utils/cloudinary";
-import { useReveal, useAmbient, useCounters, tiltHandlers } from "../../utils/useLuxuryMotion";
+import { useReveal, useAmbient, useCounters } from "../../utils/useLuxuryMotion";
 
 const CACHE_KEY = "portfolio-userdata-v1";
 const readCache = () => {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; }
 };
 
-// 1. استخراج الأيقونات خارج المكون لمنع إعادة التعريف في كل Render
 const SKILL_CONFIG = {
-  html: { icon: "bi-filetype-html", color: "" },
-  css: { icon: "bi-filetype-css", color: "" },
-  js: { icon: "bi-patch-check-fill", color: "" },
-  javascript: { icon: "bi-patch-check-fill", color: "" },
-  react: { icon: "bi-cpu-fill", color: "" },
-  node: { icon: "bi-hexagon-fill", color: "" },
-  mongo: { icon: "bi-database-fill", color: "" },
-  redux: { icon: "bi-reception-4", color: "" },
-  bootstrap: { icon: "bi-bootstrap-fill", color: "" },
-  git: { icon: "bi-git", color: "" },
+  html: "bi-filetype-html", css: "bi-filetype-css", javascript: "bi-filetype-js",
+  typescript: "bi-filetype-tsx", react: "bi-cpu-fill", node: "bi-hexagon-fill",
+  express: "bi-hdd-network-fill", mongo: "bi-database-fill", redux: "bi-reception-4",
+  bootstrap: "bi-bootstrap-fill", tailwind: "bi-wind", sass: "bi-palette-fill",
+  firebase: "bi-fire", git: "bi-git", github: "bi-github", material: "bi-grid-fill",
 };
-
 const getSkillIcon = (skillName) => {
   const name = skillName.toLowerCase();
-  const match = Object.keys(SKILL_CONFIG).find((key) => name.includes(key));
-  const config = SKILL_CONFIG[match] || { icon: "bi-code-square", color: "" };
-  return <i className={`bi ${config.icon} ${config.color}`}></i>;
+  const key = Object.keys(SKILL_CONFIG).find((k) => name.includes(k));
+  return <i className={`bi ${key ? SKILL_CONFIG[key] : "bi-code-square"}`}></i>;
+};
+
+const socialIcon = (platform) => {
+  const p = platform.toLowerCase();
+  if (p === "x") return "bi-twitter-x";
+  return `bi-${p}`;
 };
 
 const Home = () => {
   const { data: freshUser, isLoading, isError } = useGetUserDataQuery();
   const [selectedProject, setSelectedProject] = useState(null);
-  // Stale-while-revalidate: render last cached userData instantly,
-  // swap in fresh data when the (possibly cold-starting) API replies.
+  const [activeNav, setActiveNav] = useState("home");
   const [cachedUser] = useState(readCache);
   const user = freshUser || cachedUser;
   useEffect(() => {
@@ -50,20 +47,12 @@ const Home = () => {
   useAmbient(pageRef);
   useCounters(pageRef, [user?.projects?.length, user?.professionalSkills?.length]);
 
-  // تحسين الأداء في معالجة روابط السوشيال ميديا
-  const brandColors = {
-    github: "#ffffff", linkedin: "#0077b5", facebook: "#1877f2",
-    whatsapp: "#25d366", instagram: "#e4405f", twitter: "#1da1f2", x: "#ffffff"
-  };
-
-  if (isLoading && !user) {
-    return <HomeSkeleton />;
-  }
+  if (isLoading && !user) return <HomeSkeleton />;
 
   if ((isError && !user) || !user) {
     return (
       <div className="vh-100 d-flex align-items-center justify-content-center lux-page p-4">
-        <div className="text-center p-5 rounded-4" style={{border:"1px solid var(--line)",background:"#121114"}}>
+        <div className="text-center p-5 rounded-4" style={{ border: "1px solid var(--line)", background: "#081226" }}>
           <i className="bi bi-exclamation-triangle display-1 text-danger"></i>
           <h3 className="mt-3">Oops! Connection Lost</h3>
           <p className="text-secondary">We couldn't fetch your brilliant work.</p>
@@ -72,130 +61,160 @@ const Home = () => {
     );
   }
 
+  const projects = user.projects || [];
+  const skills = user.professionalSkills || [];
+  const techCount = new Set(projects.flatMap((p) => p.technologies || [])).size;
+
+  const bottomNav = [
+    { id: "home", label: "Home", icon: "bi-house-fill", href: "#personal-info" },
+    { id: "work", label: "Work", icon: "bi-grid-fill", href: "#projects" },
+    { id: "about", label: "About", icon: "bi-person-fill", href: "#about" },
+    { id: "services", label: "Services", icon: "bi-file-earmark-text-fill", href: "#skills" },
+    { id: "contact", label: "Contact", icon: "bi-envelope-fill", href: "#contact" },
+  ];
+
   return (
-    <div className="lux-page min-vh-100" ref={pageRef}>
-      {/* --- HERO SECTION --- */}
-      <section id="personal-info" className="hero-section d-flex align-items-center position-relative">
+    <div className="lux-page" ref={pageRef}>
+      {/* ===== HERO — split copy / portrait, as mockup ===== */}
+      <section id="personal-info" className="hero-section">
         <div className="hero-orb orb-a" data-orb aria-hidden="true" />
         <div className="hero-orb orb-b" data-orb aria-hidden="true" />
-        <div className="container py-5">
-          <div className="row align-items-center g-5">
-            {/* Avatar Column */}
-            <div className="col-lg-5 text-center order-1 order-lg-2" data-reveal data-delay="150">
-              <div className="avatar-wrapper"><div className="avatar-ring" data-ring aria-hidden="true" />
-                {user.avatar ? (
-                  <img
-                    src={cld(user.avatar, 500)} fetchPriority="high" decoding="async"
-                    alt={user.name}
-                    className="img-fluid profile-img"
-                  />
-                ) : (
-                  <div className="avatar-placeholder rounded-circle mx-auto">
-                    <i className="bi bi-person-fill display-1"></i>
-                  </div>
-                )}
-                {user.age ? <div className="age-badge">{user.age} Years Old</div> : null}
-              </div>
-            </div>
-
-            {/* Content Column */}
-            <div className="col-lg-7 text-center text-lg-start order-2 order-lg-1" data-reveal>
-              <span className="hero-eyebrow mb-3">Portfolio</span>
-              <h1 className="hero-title mb-2">
-                {user.name || "Housam Hegazy"}
+        <div className="mock-container">
+          <div className="hero-grid">
+            <div className="hero-copy" data-reveal>
+              <h1 className="hero-title">
+                Building
+                <span className="hero-title-accent">Digital</span>
+                Experiences
               </h1>
-              <p className="hero-role mb-4">Full-Stack Web Developer <span className="text-gradient">·</span> Nutritionist</p>
-              
-              <div className="info-chips d-flex flex-wrap justify-content-center justify-content-lg-start gap-2 mb-4">
-                <span className="chip"><i className="bi bi-envelope-at me-2"></i>{user.email}</span>
-                {(user.university || user.college) && <span className="chip"><i className="bi bi-mortarboard me-2"></i>{user.university || user.college}</span>}
-              </div>
-
-              <p className="hero-bio mb-4 mx-auto mx-lg-0">{user.bio || "Crafting digital excellence."}</p>
-
-              <div className="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3">
+              <p className="hero-bio">
+                I craft premium web apps &amp; interfaces with precision,
+                performance and purpose.
+              </p>
+              <div className="hero-actions">
+                <a href="#projects" className="btn-view-work">
+                  View My Work <i className="bi bi-arrow-right"></i>
+                </a>
                 {user.cv && (
-                  <a href={user.cv} target="_blank" rel="noreferrer" className="btn btn-gold px-5 py-3 rounded-pill fw-bold">
-                    <i className="bi bi-file-earmark-pdf-fill me-2"></i>Download CV
+                  <a href={user.cv} target="_blank" rel="noreferrer" className="btn-download-cv">
+                    Download CV <i className="bi bi-download"></i>
                   </a>
                 )}
-                <a href="#projects" className="btn btn-outline-gold px-5 py-3 rounded-pill fw-bold">
-                  <i className="bi bi-grid-fill me-2"></i>View Projects
+              </div>
+              <div className="hero-socials">
+                {(user.socialLinks || []).map((link, i) => (
+                  <a key={i} href={link.url} target="_blank" rel="noreferrer"
+                     className="hero-social" aria-label={link.platform}>
+                    <i className={`bi ${socialIcon(link.platform)}`}></i>
+                  </a>
+                ))}
+                {user.email && (
+                  <a href={`mailto:${user.email}`} className="hero-social" aria-label="Email">
+                    <i className="bi bi-envelope-fill"></i>
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="hero-portrait-wrap" data-reveal data-delay="150">
+              <div className="portrait-card">
+                <span className="available-pill"><span className="available-dot" />Available for work</span>
+                {user.avatar ? (
+                  <img src={cld(user.avatar, 800)} fetchPriority="high" decoding="async"
+                       alt={user.name} className="portrait-img" />
+                ) : (
+                  <div className="portrait-placeholder"><i className="bi bi-person-fill"></i></div>
+                )}
+                <div className="portrait-name-card">
+                  <div className="portrait-name">{(user.name || "Housam Hegazy").toUpperCase()}</div>
+                  <div className="portrait-role">Full-Stack Developer<br />&amp; Nutritionist</div>
+                  <div className="portrait-loc"><i className="bi bi-geo-alt-fill"></i>Based in Riyadh, SA</div>
+                </div>
+                <a href="#projects" className="portrait-arrow" aria-label="View projects">
+                  <i className="bi bi-arrow-up-right"></i>
                 </a>
               </div>
-              <div className="hero-stats mt-5 justify-content-center justify-content-lg-start">
-                <div className="hero-stat"><div className="num"><span data-count={user.projects?.length || 0}>0</span>+</div><div className="lbl">Projects</div></div>
-                <div className="hero-stat"><div className="num"><span data-count={user.professionalSkills?.length || 0}>0</span>+</div><div className="lbl">Skills</div></div>
-                <div className="hero-stat"><div className="num"><span data-count={user.socialLinks?.length || 0}>0</span></div><div className="lbl">Channels</div></div>
+              <div className="experience-card">
+                <span className="experience-icon"><i className="bi bi-code-slash"></i></span>
+                <span>
+                  <strong>Full-Stack Developer</strong>
+                  <small>Building digital products</small>
+                </span>
               </div>
+            </div>
+          </div>
+
+          <div className="scroll-hint">SCROLL <i className="bi bi-chevron-down"></i></div>
+
+          {/* ===== STATS BAR ===== */}
+          <div className="stats-bar" data-reveal>
+            <div className="stat-cell">
+              <div className="stat-num"><span data-count={projects.length}>0</span>+</div>
+              <div className="stat-lbl">Projects Delivered</div>
+            </div>
+            <div className="stat-cell">
+              <div className="stat-num"><span data-count={skills.length}>0</span></div>
+              <div className="stat-lbl">Skills &amp; Tools</div>
+            </div>
+            <div className="stat-cell">
+              <div className="stat-num"><span data-count={techCount}>0</span>+</div>
+              <div className="stat-lbl">Technologies Used</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* --- SKILLS SECTION --- */}
-      <section id="skills" className="py-100 bg-dark-soft">
-        <div className="container">
-          <div className="section-header text-center mb-5">
-            <div className="section-kicker mb-2">01 — Expertise</div><h2 className="section-title mb-3">My <span className="text-gradient">Expertise</span></h2>
-            <div className="header-line mx-auto"></div><div className="header-diamond"></div>
-          </div>
-          
-          <div className="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-            {user.professionalSkills?.map((skill, index) => (
-              <div className="col" key={index} data-reveal data-delay={(index % 5) * 80}>
-                <div className="skill-card-v2 h-100">
-                  <div className="icon-box mb-3">{getSkillIcon(skill)}</div>
-                  <h6 className="skill-name">{skill}</h6>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* --- PROJECTS GALLERY --- */}
-      <section id="projects" className="py-100">
-        <div className="container">
-          <div className="section-header text-center mb-5">
-            <div className="section-kicker mb-2">02 — Selected Work</div><h2 className="section-title mb-3">Recent <span className="text-gradient">Projects</span></h2>
-            <div className="header-line mx-auto"></div><div className="header-diamond"></div>
+      {/* ===== SELECTED WORK ===== */}
+      <section id="projects" className="mock-section">
+        <div className="mock-container">
+          <div className="work-header" data-reveal>
+            <div>
+              <div className="mock-eyebrow">— SELECTED WORK</div>
+              <h2 className="mock-title">Featured Projects</h2>
+            </div>
+            <a className="view-all" href="https://github.com/housamhegazy" target="_blank" rel="noreferrer">
+              View All <i className="bi bi-arrow-right"></i>
+            </a>
           </div>
 
-          <div className="bento-grid">
-            {user.projects?.map((project, idx) => (
-              <article
-                key={project._id || idx}
-                className={`bento-item ${idx === 0 ? "bento-featured" : idx % 4 === 3 ? "bento-wide" : ""}`} data-reveal data-delay={(idx % 4) * 90} {...tiltHandlers()}
-                
-                onClick={() => setSelectedProject(project)}
-                data-bs-toggle="modal"
-                data-bs-target="#projectModal"
-                role="button"
-                aria-label={project.title}
-              >
-                <img
-                  src={cld(project.image?.url, idx === 0 ? 900 : 700)}
-                  alt={project.title}
-                  className="bento-img"
-                  loading="eager" fetchPriority={idx === 0 ? "high" : "auto"}
-                  decoding="async"
-                />
-                <div className="bento-overlay">
-                  <span className="bento-cat">{project.category || "Web Development"}</span>
-                  <h5 className="bento-title">{project.title}</h5>
-                  {idx === 0 && project.description && (
-                    <p className="bento-desc">{project.description}</p>
+          <div className="project-stack">
+            {projects.map((project, idx) => (
+              <article key={project._id || idx} className="project-card"
+                       data-reveal data-delay={(idx % 2) * 90}
+                       onClick={() => setSelectedProject(project)}
+                       data-bs-toggle="modal" data-bs-target="#projectModal"
+                       role="button" aria-label={project.title}>
+                <div className="project-media">
+                  <img src={cld(project.image?.url, 1000)} alt={project.title}
+                       loading={idx === 0 ? "eager" : "lazy"} decoding="async" />
+                  <span className="project-cat-pill">{project.category || "Web Development"}</span>
+                  {project.liveLink && (
+                    <a href={project.liveLink} target="_blank" rel="noreferrer"
+                       className="project-arrow" aria-label={`${project.title} Live Demo`}
+                       onClick={(e) => e.stopPropagation()}>
+                      <i className="bi bi-arrow-up-right"></i>
+                    </a>
                   )}
-                  <div className="d-flex flex-wrap gap-1 mt-2">
-                    {project.technologies?.slice(0, idx === 0 ? 5 : 3).map((t, i) => (
-                      <span key={i} className="badge bento-tech">{t}</span>
+                </div>
+                <div className="project-body">
+                  <h3 className="project-title">{project.title}</h3>
+                  {project.description && <p className="project-desc">{project.description}</p>}
+                  <div className="project-techs">
+                    {(project.technologies || []).slice(0, 4).map((t, i) => (
+                      <span key={i} className="project-tech">{t}</span>
                     ))}
                   </div>
-                  <div className="bento-links" onClick={(e) => e.stopPropagation()}>
-                    {project.githubLink && <a href={project.githubLink} target="_blank" rel="noreferrer" className="bento-link" aria-label={`${project.title} GitHub`}><i className="bi bi-github"></i> GitHub</a>}
-                    {project.liveLink && <a href={project.liveLink} target="_blank" rel="noreferrer" className="bento-link bento-link-live" aria-label={`${project.title} Live Demo`}><i className="bi bi-eye-fill"></i> Live</a>}
-                    <span className="bento-cta">Details <i className="bi bi-arrow-up-right"></i></span>
+                  <div className="project-links" onClick={(e) => e.stopPropagation()}>
+                    {project.liveLink && (
+                      <a href={project.liveLink} target="_blank" rel="noreferrer" className="project-metric">
+                        <i className="bi bi-arrow-up-right"></i> Live Demo
+                      </a>
+                    )}
+                    {project.githubLink && (
+                      <a href={project.githubLink} target="_blank" rel="noreferrer" className="project-metric">
+                        <i className="bi bi-github"></i> GitHub Code
+                      </a>
+                    )}
                   </div>
                 </div>
               </article>
@@ -204,106 +223,140 @@ const Home = () => {
         </div>
       </section>
 
-      {/* --- REFINED MODAL --- */}
-      <div className="modal fade" id="projectModal" tabIndex="-1" aria-hidden="true">
-  <div className="modal-dialog modal-xl modal-dialog-centered">
-    <div className="modal-content project-modal-content border-0 overflow-hidden shadow-2xl">
-      <div className="modal-body p-0">
-        {/* زر الإغلاق المطور */}
-        <button type="button" className="btn-close-custom" data-bs-dismiss="modal">
-          <i className="bi bi-x-lg"></i>
-        </button>
-
-        {/* g-0 بتشيل المسافات بين الأعمدة عشان التصميم يلحم في بعضه */}
-        <div className="row g-0 align-items-center" style={{background:"rgba(8,20,48,.92)"}}>
-          
-          {/* جزء الصورة: واخد 7 من 12 في الشاشات الكبيرة */}
-          <div className="col-lg-7 bg-black d-flex align-items-center justify-content-center p-0">
-            <div className="modal-img-container w-100">
-              <img 
-                src={cld(selectedProject?.image?.url, 1400)} loading="eager" decoding="async" 
-                alt={selectedProject?.title} 
-                className="img-fluid modal-main-img" 
-              />
+      {/* ===== SERVICES / SKILLS ===== */}
+      <section id="skills" className="mock-section">
+        <div className="mock-container">
+          <div className="work-header" data-reveal>
+            <div>
+              <div className="mock-eyebrow">— SERVICES</div>
+              <h2 className="mock-title">My Expertise</h2>
             </div>
           </div>
-
-          {/* جزء البيانات: واخد 5 من 12 في الشاشات الكبيرة */}
-          <div className="col-lg-5 p-4 p-md-5">
-            <div className="project-details-content">
-              <h3 className="font-serif-lux fw-bold mb-3 display-6 text-gradient">{selectedProject?.title}</h3>
-              
-              <hr className="border-secondary opacity-25 mb-4" />
-
-              <div className="mb-4">
-                <label className="text-secondary small text-uppercase fw-bold mb-2 d-block tracking-wider">
-                  <i className="bi bi-card-text me-2"></i>Project Overview
-                </label>
-                <p className="modal-description text-light-gray">{selectedProject?.description}</p>
+          <div className="skill-grid">
+            {skills.map((skill, index) => (
+              <div className="skill-card-v2" key={index} data-reveal data-delay={(index % 4) * 70}>
+                <div className="icon-box">{getSkillIcon(skill)}</div>
+                <h6 className="skill-name">{skill}</h6>
               </div>
-
-              <div className="mb-5">
-                <label className="text-secondary small text-uppercase fw-bold mb-2 d-block tracking-wider">
-                  <i className="bi bi-stack me-2"></i>Tech Stack
-                </label>
-                <div className="d-flex flex-wrap gap-2">
-                  {selectedProject?.technologies?.map((tech, i) => (
-                    <span key={i} className="tech-tag-v2">{tech}</span>
-                  ))}
-                </div>
-              </div>
-
-              {/* الأزرار في الأسفل */}
-              <div className="row g-3">
-                <div className="col-sm-6">
-                  <a href={selectedProject?.githubLink} target="_blank" rel="noreferrer" className="btn btn-outline-light w-100 py-2 fw-bold rounded-pill action-btn">
-                    <i className="bi bi-github me-2"></i>GitHub
-                  </a>
-                </div>
-                <div className="col-sm-6">
-                  <a href={selectedProject?.liveLink} target="_blank" rel="noreferrer" className="btn btn-gold w-100 py-2 fw-bold rounded-pill action-btn">
-                    <i className="bi bi-eye-fill me-2"></i>Live Demo
-                  </a>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
-
         </div>
-      </div>
-    </div>
-  </div>
-</div>
+      </section>
 
-      {/* --- CONTACT SECTION --- */}
-      <section id="contact" className="py-100 bg-dark-soft text-center">
-        <div className="container">
-          <div className="section-kicker mb-2" data-reveal>03 — Contact</div><h2 className="section-title mb-4" data-reveal data-delay="80">Let's Create <span className="text-gradient">Something Great</span></h2>
-          <div className="social-links-v2 d-flex justify-content-center flex-wrap gap-4 mb-5">
-            {user.socialLinks?.map((link, index) => {
-              const platform = link.platform.toLowerCase();
-              const color = brandColors[Object.keys(brandColors).find(k => platform.includes(k))] || "#fff";
-              return (
-                <a key={index} href={link.url} target="_blank" rel="noreferrer" className="social-icon" style={{ '--brand-color': color }}>
-                  <i className={`bi bi-${platform === 'x' ? 'twitter-x' : platform}`}></i>
-                </a>
-              );
-            })}
+      {/* ===== ABOUT ===== */}
+      <section id="about" className="mock-section">
+        <div className="mock-container">
+          <div className="work-header" data-reveal>
+            <div>
+              <div className="mock-eyebrow">— ABOUT</div>
+              <h2 className="mock-title">About Me</h2>
+            </div>
           </div>
-          <a href={`mailto:${user.email}`} className="btn btn-gold btn-lg px-5 py-3 rounded-pill fw-bold">
-            <i className="bi bi-envelope-paper-fill me-2"></i>Start a Conversation
+          <div className="about-card" data-reveal>
+            <p className="about-bio">{user.bio || "Crafting digital excellence."}</p>
+            <div className="about-chips">
+              {user.email && <span className="chip"><i className="bi bi-envelope-at"></i>{user.email}</span>}
+              {(user.university || user.college) && (
+                <span className="chip"><i className="bi bi-mortarboard"></i>{user.university || user.college}</span>
+              )}
+              <span className="chip"><i className="bi bi-geo-alt"></i>Riyadh, Saudi Arabia</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CONTACT ===== */}
+      <section id="contact" className="mock-section contact-section">
+        <div className="mock-container">
+          <div className="mock-eyebrow" data-reveal>— CONTACT</div>
+          <h2 className="mock-title mb-4" data-reveal data-delay="80">
+            Let's Create <span className="hero-title-accent d-inline">Something Great</span>
+          </h2>
+          <div className="hero-socials justify-content-center mb-4" data-reveal data-delay="140">
+            {(user.socialLinks || []).map((link, i) => (
+              <a key={i} href={link.url} target="_blank" rel="noreferrer"
+                 className="hero-social" aria-label={link.platform}>
+                <i className={`bi ${socialIcon(link.platform)}`}></i>
+              </a>
+            ))}
+          </div>
+          <a href={`mailto:${user.email}`} className="btn-view-work d-inline-flex" data-reveal data-delay="200">
+            Start a Conversation <i className="bi bi-arrow-right"></i>
           </a>
         </div>
       </section>
 
-      {/* --- FOOTER --- */}
-      <footer className="py-5 text-center lux-footer">
-        <p className="small" style={{color:"var(--muted)"}}>© {new Date().getFullYear()} — Handcrafted by <span className="text-gradient fw-bold">{user.name}</span></p>
-        <Link to="/signin" className="admin-link mt-2 d-inline-block text-decoration-none">
-          <i className="bi bi-lock-fill me-1"></i>Secure Area
-        </Link>
+      <footer className="lux-footer">
+        <p>© {new Date().getFullYear()} — Handcrafted by <span className="text-gradient fw-bold">{user.name}</span></p>
+        <Link to="/signin" className="admin-link"><i className="bi bi-lock-fill me-1"></i>Secure Area</Link>
       </footer>
 
+      {/* ===== BOTTOM NAV — floating pill, as mockup ===== */}
+      <nav className="bottom-nav" aria-label="Main">
+        {bottomNav.map((item) => (
+          <a key={item.id} href={item.href}
+             className={`bottom-nav-item ${activeNav === item.id ? "active" : ""}`}
+             onClick={() => setActiveNav(item.id)}>
+            <i className={`bi ${item.icon}`}></i>
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </nav>
+
+      {/* ===== PROJECT MODAL ===== */}
+      <div className="modal fade" id="projectModal" tabIndex="-1" aria-hidden="true">
+        <div className="modal-dialog modal-xl modal-dialog-centered">
+          <div className="modal-content project-modal-content border-0 overflow-hidden">
+            <div className="modal-body p-0">
+              <button type="button" className="btn-close-custom" data-bs-dismiss="modal">
+                <i className="bi bi-x-lg"></i>
+              </button>
+              <div className="row g-0 align-items-center" style={{ background: "rgba(8,20,48,.92)" }}>
+                <div className="col-lg-7 bg-black d-flex align-items-center justify-content-center p-0">
+                  <div className="modal-img-container w-100">
+                    <img src={cld(selectedProject?.image?.url, 1400)} loading="eager" decoding="async"
+                         alt={selectedProject?.title} className="img-fluid modal-main-img" />
+                  </div>
+                </div>
+                <div className="col-lg-5 p-4 p-md-5">
+                  <h3 className="mock-title mb-3" style={{ fontSize: "1.9rem" }}>{selectedProject?.title}</h3>
+                  <hr className="border-secondary opacity-25 mb-4" />
+                  <div className="mb-4">
+                    <label className="text-secondary small text-uppercase fw-bold mb-2 d-block">
+                      <i className="bi bi-card-text me-2"></i>Project Overview
+                    </label>
+                    <p className="modal-description">{selectedProject?.description}</p>
+                  </div>
+                  <div className="mb-5">
+                    <label className="text-secondary small text-uppercase fw-bold mb-2 d-block">
+                      <i className="bi bi-stack me-2"></i>Tech Stack
+                    </label>
+                    <div className="d-flex flex-wrap gap-2">
+                      {selectedProject?.technologies?.map((tech, i) => (
+                        <span key={i} className="tech-tag-v2">{tech}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="row g-3">
+                    <div className="col-sm-6">
+                      <a href={selectedProject?.githubLink} target="_blank" rel="noreferrer"
+                         className="btn btn-outline-light w-100 py-2 fw-bold rounded-pill">
+                        <i className="bi bi-github me-2"></i>GitHub
+                      </a>
+                    </div>
+                    <div className="col-sm-6">
+                      <a href={selectedProject?.liveLink} target="_blank" rel="noreferrer"
+                         className="btn btn-gold w-100 py-2 fw-bold rounded-pill">
+                        <i className="bi bi-eye-fill me-2"></i>Live Demo
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import "../pages/home/home.css";
 
-// Instant skeleton matching hero / skills / bento-projects layout.
-// Shown immediately while userData loads (Render cold start), so the
-// page paints in <1s instead of blocking on a full-screen loader.
+// Instant skeleton matching the mockup layout: split hero, stats bar,
+// stacked project cards. Shown while userData loads (Render cold start).
 const Bar = ({ w = "100%", h = 16, style }) => (
   <div className="skel-bar" style={{ width: w, height: h, ...style }} />
 );
@@ -15,7 +14,7 @@ const HomeSkeleton = () => {
     let raf;
     const frame = (now) => {
       const pos = `${200 - ((now / 14) % 200)}% 0`;
-      ref.current?.querySelectorAll(".skel-bar,.skel-card,.skel-circle")
+      ref.current?.querySelectorAll(".skel-bar,.skel-card")
         .forEach((el) => { el.style.backgroundPosition = pos; });
       raf = requestAnimationFrame(frame);
     };
@@ -23,61 +22,41 @@ const HomeSkeleton = () => {
     return () => cancelAnimationFrame(raf);
   }, []);
   return (
-  <div ref={ref} className="lux-page min-vh-100" aria-busy="true" aria-label="Loading portfolio">
-    <section className="hero-section d-flex align-items-center">
-      <div className="container py-5">
-        <div className="row align-items-center g-5">
-          <div className="col-lg-5 text-center order-1 order-lg-2">
-            <div className="skel-circle mx-auto" />
+    <div ref={ref} className="lux-page min-vh-100" aria-busy="true" aria-label="Loading portfolio">
+      <section className="hero-section">
+        <div className="mock-container">
+          <div className="hero-grid">
+            <div>
+              <Bar w="92%" h={46} style={{ marginBottom: 12 }} />
+              <Bar w="76%" h={46} style={{ marginBottom: 12 }} />
+              <Bar w="98%" h={46} style={{ marginBottom: 22 }} />
+              <Bar w="88%" style={{ marginBottom: 10 }} />
+              <Bar w="70%" style={{ marginBottom: 28 }} />
+              <Bar w="78%" h={48} style={{ borderRadius: 999, marginBottom: 14 }} />
+              <Bar w="68%" h={48} style={{ borderRadius: 999 }} />
+            </div>
+            <div className="skel-card" style={{ aspectRatio: "4 / 5.1", borderRadius: 26 }} />
           </div>
-          <div className="col-lg-7 order-2 order-lg-1">
-            <Bar w="70%" h={52} style={{ marginBottom: 20 }} />
-            <div className="d-flex gap-2 mb-4"><Bar w={180} h={34} /><Bar w={150} h={34} /></div>
-            <Bar w="95%" style={{ marginBottom: 10 }} />
-            <Bar w="85%" style={{ marginBottom: 10 }} />
-            <Bar w="60%" style={{ marginBottom: 32 }} />
-            <div className="d-flex gap-3"><Bar w={190} h={52} /><Bar w={190} h={52} /></div>
+          <div className="skel-card" style={{ height: 104, borderRadius: 20, marginTop: 44 }} />
+        </div>
+      </section>
+      <section className="mock-section">
+        <div className="mock-container">
+          <Bar w={240} h={38} style={{ marginBottom: 26 }} />
+          <div className="project-stack">
+            <div className="skel-card" style={{ height: 340, borderRadius: 24 }} />
+            <div className="skel-card" style={{ height: 340, borderRadius: 24 }} />
           </div>
         </div>
-      </div>
-    </section>
-
-    <section className="py-100 bg-dark-soft">
-      <div className="container">
-        <Bar w={280} h={40} style={{ margin: "0 auto 48px" }} />
-        <div className="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div className="col" key={i}><div className="skel-card" style={{ height: 130 }} /></div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section className="py-100">
-      <div className="container">
-        <Bar w={320} h={40} style={{ margin: "0 auto 48px" }} />
-        <div className="bento-grid">
-          <div className="skel-card bento-item bento-featured" />
-          <div className="skel-card bento-item" />
-          <div className="skel-card bento-item" />
-          <div className="skel-card bento-item bento-wide" />
-        </div>
-      </div>
-    </section>
-
-    <style>{`
-      .skel-bar,.skel-card,.skel-circle{
-        background:linear-gradient(100deg,#0a1836 40%,#12305e 50%,#0a1836 60%);
-        background-size:200% 100%;
-        border-radius:14px;
-      }
-      .skel-circle{width:clamp(250px,40vw,400px);height:clamp(250px,40vw,400px);border-radius:50%}
-      .skel-card{min-height:220px}
-      @media (prefers-reduced-motion: reduce){
-        .skel-bar,.skel-card,.skel-circle{animation:none}
-      }
-    `}</style>
-  </div>
+      </section>
+      <style>{`
+        .skel-bar,.skel-card{
+          background:linear-gradient(100deg,#0a1836 40%,#12305e 50%,#0a1836 60%);
+          background-size:200% 100%;
+          border-radius:14px;
+        }
+      `}</style>
+    </div>
   );
 };
 
