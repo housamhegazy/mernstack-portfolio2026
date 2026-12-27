@@ -1,4 +1,4 @@
-/* Mockup navbar: logo left, Let's Talk pill + two-line burger right */
+/* Navbar: logo left, Let's Talk pill + dashboard icon right */
 .mock-nav {
   position: relative;
   background: rgba(5, 11, 29, .82);
@@ -29,30 +29,15 @@
 }
 .lets-talk i { color: var(--gold-light); }
 .lets-talk:hover { border-color: var(--gold); box-shadow: 0 0 34px rgba(34,211,238,.42); }
-.mock-burger {
-  width: 46px; height: 46px; border: none; background: transparent; cursor: pointer;
-  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  padding: 0;
+.dashboard-icon {
+  width: 42px; height: 42px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; color: #a5f3fc !important; font-size: 1.15rem; text-decoration: none;
+  border: 1px solid rgba(103,232,249,.45);
+  background: rgba(34,211,238,.10);
+  box-shadow: 0 0 18px rgba(34,211,238,.18);
 }
-.mock-burger span {
-  display: block; width: 30px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, #a5f3fc, #22d3ee);
-  box-shadow: 0 0 10px rgba(34,211,238,.6);
-}
-.mock-burger span:last-child { width: 22px; margin-inline-start: 8px; }
-.mock-menu {
-  position: absolute; top: calc(100% + 6px); inset-inline-end: max(18px, calc((100% - 1180px) / 2));
-  z-index: 1100; min-width: 220px; padding: 10px;
-  display: flex; flex-direction: column;
-  border-radius: 18px; border: 1px solid rgba(103,232,249,.5);
-  background: rgba(5,15,38,.94); backdrop-filter: blur(18px);
-  box-shadow: 0 26px 60px rgba(0,0,0,.62), 0 0 40px rgba(34,211,238,.28);
-}
-.mock-menu a {
-  color: #d7e9ff; text-decoration: none; font-weight: 500;
-  padding: 12px 16px; border-radius: 12px;
-}
-.mock-menu a:hover { background: rgba(34,211,238,.14); color: #fff; }
+.dashboard-icon:hover { color: #fff !important; border-color: var(--gold); }
 @media (max-width: 575.98px) {
   .mock-nav-inner { width: calc(100% - 30px); padding-top: 14px; }
   .lets-talk { padding: 9px 16px; font-size: .86rem; gap: 10px; }
